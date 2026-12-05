@@ -1,0 +1,153 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+
+  <title>Campus Clinic | Appointment System</title>
+
+  <link rel="stylesheet" href="/src/styles/style.css">
+</head>
+
+<body>
+  <div class="app-container">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div>
+          <h2>Campus Clinic</h2>
+          <span>Healthcare System</span>
+        </div>
+      </div>
+
+      <p class="menu-label">MAIN MENU</p>
+
+      <nav>
+        <a href="#" class="nav-link active">Dashboard</a>
+        <a href="#" class="nav-link">Appointments</a>
+        <a href="#" class="nav-link">Queue Management</a>
+        <a href="#" class="nav-link">Medical Records</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="profile">
+          <div class="avatar">CS</div>
+          <div>
+            <strong>Clinic Staff</strong>
+            <small>Administrator</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <div>
+          <p class="breadcrumb">Campus Clinic / Dashboard</p>
+          <h1>Dashboard Overview</h1>
+        </div>
+        <div class="staff-label">Clinic Staff</div>
+      </header>
+
+      <section class="welcome">
+        <div>
+          <h2>Welcome to Campus Clinic!</h2>
+          <p>Manage appointments and monitor patient queues efficiently.</p>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+
+        <div class="stat-card">
+          <span>Total Appointments</span>
+          <h2>24</h2>
+          <small>Today's appointments</small>
+        </div>
+
+        <div class="stat-card">
+          <span>Pending Requests</span>
+          <h2>08</h2>
+          <small>Waiting for approval</small>
+        </div>
+
+        <div class="stat-card">
+          <span>Patients in Queue</span>
+          <h2>05</h2>
+          <small>Currently waiting</small>
+        </div>
+
+        <div class="stat-card">
+          <span>Completed Services</span>
+          <h2>11</h2>
+          <small>Today's completed visits</small>
+        </div>
+
+      </section>
+
+      <section class="content-card">
+
+        <div class="section-heading">
+          <div>
+            <h2>Recent Appointments</h2>
+            <p>Overview of the latest appointment requests.</p>
+          </div>
+
+          <button id="view-all">View All</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Appointment ID</th>
+                <th>Schedule</th>
+                <th>Purpose</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr>
+                <td>Andi Pratama</td>
+                <td>APT-001</td>
+                <td>09:00 AM</td>
+                <td>General Checkup</td>
+                <td><span class="status pending">Pending</span></td>
+              </tr>
+
+              <tr>
+                <td>Siti Rahma</td>
+                <td>APT-002</td>
+                <td>10:00 AM</td>
+                <td>Consultation</td>
+                <td><span class="status approved">Approved</span></td>
+              </tr>
+
+              <tr>
+                <td>Budi Santoso</td>
+                <td>APT-003</td>
+                <td>11:00 AM</td>
+                <td>Medical Checkup</td>
+                <td><span class="status completed">Completed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <footer>
+        © 2026 Campus Clinic System
+      </footer>
+
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
