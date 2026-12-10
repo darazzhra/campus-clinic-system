@@ -1,152 +1,480 @@
-
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0f766e">
-
-  <title>Campus Clinic | Appointment System</title>
-
-  <link rel="stylesheet" href="/src/styles/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#173d6b" />
+  <meta name="description" content="Campus Clinic appointment and queue management portal." />
+  <title>Campus Clinic | University Healthcare</title>
 </head>
-
 <body>
-  <div class="app-container">
 
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-icon">+</div>
+  <!-- =========================================================
+       SECTION 1: LOGIN PORTAL (dapat dipisah ke login.php)
+       ========================================================= -->
+  <main class="auth-layout" id="authView">
+    <section class="brand-panel" aria-label="Campus Clinic introduction">
+      <div class="brand-lockup">
+        <div class="logo-frame">
+          <img src="/logo.png" alt="Campus logo" onerror="this.style.display='none'; this.nextElementSibling.hidden=false" />
+          <span class="logo-fallback" hidden>CC</span>
+        </div>
         <div>
-          <h2>Campus Clinic</h2>
-          <span>Healthcare System</span>
+          <p class="brand-kicker">UNIVERSITY HEALTH SERVICES</p>
+          <h1>Campus Clinic</h1>
         </div>
       </div>
 
-      <p class="menu-label">MAIN MENU</p>
+      <div class="brand-copy">
+        <span class="eyebrow">HEALTHCARE, MADE SIMPLE</span>
+        <h2>Your health.<br />Our campus priority.</h2>
+        <p>Book clinic appointments, follow real-time triage &amp; queue updates, and stay informed throughout your care journey.</p>
+        <div class="mt-3">
+          <button type="button" class="btn-outline-light" id="openPublicDisplayBtn">
+            Open Waiting Area Display (Public Screen) →
+          </button>
+        </div>
+      </div>
 
-      <nav>
-        <a href="#" class="nav-link active">Dashboard</a>
-        <a href="#" class="nav-link">Appointments</a>
-        <a href="#" class="nav-link">Queue Management</a>
-        <a href="#" class="nav-link">Medical Records</a>
-      </nav>
+      <div class="brand-footer">A dedicated healthcare portal for the university community.</div>
+    </section>
 
-      <div class="sidebar-bottom">
-        <div class="profile">
-          <div class="avatar">CS</div>
-          <div>
-            <strong>Clinic Staff</strong>
-            <small>Administrator</small>
+    <section class="form-panel">
+      <div class="mobile-brand">
+        <div class="logo-frame small"><span class="logo-fallback">CC</span></div>
+        <strong>Campus Clinic</strong>
+      </div>
+
+      <div class="auth-card">
+        <span class="eyebrow red">WELCOME BACK</span>
+        <h2>Sign in to your account</h2>
+        <p class="muted intro">Choose your swimlane role to access the Campus Clinic portal.</p>
+
+        <div class="role-switch three-cols" role="tablist" aria-label="Account type">
+          <button type="button" class="role-option active" id="studentRole" role="tab" aria-selected="true">Student</button>
+          <button type="button" class="role-option" id="staffRole" role="tab" aria-selected="false">Clinic Staff</button>
+          <button type="button" class="role-option" id="practitionerRole" role="tab" aria-selected="false">Practitioner</button>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div id="studentFields">
+            <label for="email">University email</label>
+            <input id="email" name="email" type="email" autocomplete="username" placeholder="student@university.edu" required />
+            <label for="studentId">Student ID (NIM)</label>
+            <input id="studentId" name="studentId" type="text" autocomplete="off" placeholder="e.g. 2023101001" required />
+          </div>
+
+          <div id="staffFields" hidden>
+            <label for="staffEmail" id="staffEmailLabel">Clinic staff email</label>
+            <input id="staffEmail" name="staffEmail" type="email" autocomplete="username" placeholder="staff@university.edu" />
+          </div>
+
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+            <button type="button" id="togglePassword" class="password-toggle" aria-label="Show password">Show</button>
+          </div>
+
+          <button class="submit-button" type="submit" id="loginButton">
+            Sign in as Student <span aria-hidden="true">→</span>
+          </button>
+          <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="demo-box">
+          <div class="demo-box-header">Quick Demo Login (1-Click Fill)</div>
+          <div class="demo-btn-group">
+            <button type="button" class="btn-chip" data-demo="student">Demo Student</button>
+            <button type="button" class="btn-chip" data-demo="clinic_staff">Demo Staff</button>
+            <button type="button" class="btn-chip" data-demo="practitioner">Demo Doctor</button>
+          </div>
+        </div>
+
+        <div class="security-note">
+          <span aria-hidden="true">▣</span>
+          <span>Access is partitioned across Student, Clinic Staff, Medical Practitioner, and Automated System rules.</span>
+        </div>
+      </div>
+
+      <footer class="form-footer">© <span id="year"></span> Campus Clinic · University Healthcare Portal</footer>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       SECTION 2: AUTHENTICATED PORTAL SHELL (header.php)
+       ========================================================= -->
+  <div id="portalShell" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <strong class="topbar-title">Campus Clinic</strong>
+        <span class="topbar-badge" id="portalRoleBadge">Role</span>
+        <span class="topbar-user" id="portalUserName">| User</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-sm" id="btnWaitingScreen">Waiting Area Display</button>
+        <button type="button" class="btn-sm" id="btnResetDemo">Reset Demo Data</button>
+        <button type="button" class="btn-sm btn-danger" id="btnLogout">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- =======================================================
+         SUB-VIEW 2A: LANE 1 - STUDENT PORTAL (student.php)
+         ======================================================= -->
+    <section class="portal-container" id="studentPortalView" hidden>
+      <div class="alert-banner alert-info" id="studentLiveQueueBanner" hidden>
+        <strong>Live Queue Status:</strong> Your Ticket <strong id="studentBannerTicket">-</strong> is currently
+        <strong id="studentBannerStatus">-</strong> (<span id="studentBannerRoom">-</span>).
+        Estimated Wait Time: <strong id="studentBannerWait">0</strong> mins.
+      </div>
+
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab active" data-stab="book">1. Book Appointment &amp; Open Slots</button>
+        <button type="button" class="nav-tab" data-stab="status">2. My Requests &amp; Queue (<span id="studentReqCount">0</span>)</button>
+      </div>
+
+      <div class="grid-2" id="studentBookSection">
+        <div class="card">
+          <h3>Submit Appointment Request</h3>
+          <p class="desc">Real-time validation enforces clinic hours, slot capacity, and prevents double-bookings.</p>
+          <form id="studentBookingForm">
+            <label for="bkStudentInfo">Student Name &amp; NIM</label>
+            <input id="bkStudentInfo" type="text" disabled />
+
+            <label for="bkPhone">Contact Phone</label>
+            <input id="bkPhone" type="text" required />
+
+            <label for="bkSchedule">Clinical Service Category</label>
+            <select id="bkSchedule" required></select>
+
+            <label for="bkDate">Preferred Date</label>
+            <input id="bkDate" type="date" required />
+
+            <label for="bkTime">Preferred Session Time (HH:MM)</label>
+            <input id="bkTime" type="time" value="10:00" required />
+
+            <label for="bkSymptoms">Symptoms or Administrative Intent</label>
+            <textarea id="bkSymptoms" rows="3" placeholder="Describe your symptoms or medical certificate need..." required></textarea>
+
+            <button type="submit" class="submit-button">Submit Booking Request →</button>
+            <p id="bkFeedback" class="form-message"></p>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Published Clinic Hours &amp; Real-Time Open Slots</h3>
+          <p class="desc">Live availability across clinical service categories and assigned practitioners.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Service &amp; Room</th>
+                  <th>Practitioner</th>
+                  <th>Hours</th>
+                  <th>Open Slots</th>
+                </tr>
+              </thead>
+              <tbody id="studentOpenSlotsBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
-    </aside>
 
-    <main class="main-content">
-
-      <header class="topbar">
-        <div>
-          <p class="breadcrumb">Campus Clinic / Dashboard</p>
-          <h1>Dashboard Overview</h1>
-        </div>
-        <div class="staff-label">Clinic Staff</div>
-      </header>
-
-      <section class="welcome">
-        <div>
-          <h2>Welcome to Campus Clinic!</h2>
-          <p>Manage appointments and monitor patient queues efficiently.</p>
-        </div>
-      </section>
-
-      <section class="stats-grid">
-
-        <div class="stat-card">
-          <span>Total Appointments</span>
-          <h2>24</h2>
-          <small>Today's appointments</small>
-        </div>
-
-        <div class="stat-card">
-          <span>Pending Requests</span>
-          <h2>08</h2>
-          <small>Waiting for approval</small>
-        </div>
-
-        <div class="stat-card">
-          <span>Patients in Queue</span>
-          <h2>05</h2>
-          <small>Currently waiting</small>
-        </div>
-
-        <div class="stat-card">
-          <span>Completed Services</span>
-          <h2>11</h2>
-          <small>Today's completed visits</small>
-        </div>
-
-      </section>
-
-      <section class="content-card">
-
-        <div class="section-heading">
-          <div>
-            <h2>Recent Appointments</h2>
-            <p>Overview of the latest appointment requests.</p>
-          </div>
-
-          <button id="view-all">View All</button>
-        </div>
-
-        <div class="table-wrapper">
+      <div class="card" id="studentStatusSection" hidden>
+        <h3>My Appointment Requests &amp; Real-Time Status</h3>
+        <p class="desc">Monitor triage status (Pending, Approved, Rescheduled, Rejected) and respond to proposed slots.</p>
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Student</th>
-                <th>Appointment ID</th>
-                <th>Schedule</th>
-                <th>Purpose</th>
-                <th>Status</th>
+                <th>Ref ID</th>
+                <th>Service &amp; Schedule</th>
+                <th>Symptoms / Intent</th>
+                <th>Triage Status</th>
+                <th>Queue / Action</th>
               </tr>
             </thead>
-
-            <tbody>
-              <tr>
-                <td>Andi Pratama</td>
-                <td>APT-001</td>
-                <td>09:00 AM</td>
-                <td>General Checkup</td>
-                <td><span class="status pending">Pending</span></td>
-              </tr>
-
-              <tr>
-                <td>Siti Rahma</td>
-                <td>APT-002</td>
-                <td>10:00 AM</td>
-                <td>Consultation</td>
-                <td><span class="status approved">Approved</span></td>
-              </tr>
-
-              <tr>
-                <td>Budi Santoso</td>
-                <td>APT-003</td>
-                <td>11:00 AM</td>
-                <td>Medical Checkup</td>
-                <td><span class="status completed">Completed</span></td>
-              </tr>
-            </tbody>
+            <tbody id="studentMyAppointmentsBody"></tbody>
           </table>
         </div>
+      </div>
+    </section>
 
-      </section>
+    <!-- =======================================================
+         SUB-VIEW 2B: LANE 2 - CLINIC STAFF PORTAL (staff.php)
+         ======================================================= -->
+    <section class="portal-container" id="staffPortalView" hidden>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Triage Inbox (Pending)</div>
+          <div class="value" id="statPending">0</div>
+          <div class="sub">Awaiting disposition</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Awaiting Check-In</div>
+          <div class="value" id="statCheckin">0</div>
+          <div class="sub">15-min grace period active</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Active Queue</div>
+          <div class="value" id="statQueue">0</div>
+          <div class="sub">Waiting &amp; In-Service</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Completed / No-Show</div>
+          <div class="value" id="statCompletedNoShow">0 / 0</div>
+          <div class="sub">Session throughput</div>
+        </div>
+      </div>
 
-      <footer>
-        © 2026 Campus Clinic System
-      </footer>
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab active" data-tab="triage">1. Triage Inbox (<span id="staffPendingCount">0</span>)</button>
+        <button type="button" class="nav-tab" data-tab="checkin">2. Reception Check-In &amp; Walk-In</button>
+        <button type="button" class="nav-tab" data-tab="queue">3. Live Queue Control Board (<span id="staffQueueCount">0</span>)</button>
+        <button type="button" class="nav-tab" data-tab="schedule">4. Master Schedules</button>
+        <button type="button" class="nav-tab" data-tab="workload">5. Workload &amp; Audit Logs</button>
+      </div>
 
-    </main>
+      <!-- Tab 1: Triage -->
+      <div class="card" id="staffTabTriage">
+        <h3>Central Triage Inbox</h3>
+        <p class="desc">Review incoming Pending submissions and execute formal dispositions (Approve, Reschedule with note, or Reject with rationale).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ref ID</th>
+                <th>Student</th>
+                <th>Service &amp; Time</th>
+                <th>Symptoms / Intent</th>
+                <th>Disposition Action</th>
+              </tr>
+            </thead>
+            <tbody id="staffTriageBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Check-In & Walk-In -->
+      <div class="grid-2" id="staffTabCheckin" hidden>
+        <div class="card">
+          <h3>Pre-Booked Arrival Check-In</h3>
+          <p class="desc">Validates physical arrival against the 15-minute grace period and issues Queue Ticket Codes.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ref ID</th>
+                  <th>Student &amp; Slot</th>
+                  <th>Check-In Action</th>
+                </tr>
+              </thead>
+              <tbody id="staffCheckinBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Register Walk-In / Emergency Admission</h3>
+          <p class="desc">Evaluates walk-in buffer capacity or injects Emergency/Priority tickets directly into the live queue.</p>
+          <form id="walkinForm">
+            <label for="wiName">Student Full Name</label>
+            <input id="wiName" type="text" placeholder="e.g. Reza Pratama" required />
+
+            <label for="wiNim">Student ID (NIM)</label>
+            <input id="wiNim" type="text" placeholder="e.g. 2024101099" required />
+
+            <label for="wiSchedule">Service Category</label>
+            <select id="wiSchedule"></select>
+
+            <label for="wiPriority">Triage Priority Level</label>
+            <select id="wiPriority">
+              <option value="Normal">Normal Walk-In (Uses Walk-In Buffer)</option>
+              <option value="Priority">Priority Triage</option>
+              <option value="Emergency">Emergency Triage (Bypasses Buffer &amp; Jumps Queue)</option>
+            </select>
+
+            <label for="wiSymptoms">Clinical Complaint / Reason</label>
+            <input id="wiSymptoms" type="text" placeholder="e.g. Sprained ankle / acute dizziness" required />
+
+            <button type="submit" class="submit-button">Issue Queue Ticket →</button>
+            <p id="wiMsg" class="form-message"></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tab 3: Queue Board -->
+      <div class="card" id="staffTabQueue" hidden>
+        <h3>Live Queue Control Board</h3>
+        <p class="desc">Call next sequential patients, manage status transitions (Waiting → In-Service → Completed / No-Show), and monitor dynamic wait times.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Priority</th>
+                <th>Patient</th>
+                <th>Service &amp; Room</th>
+                <th>Status</th>
+                <th>Est. Wait</th>
+                <th>Queue Controls</th>
+              </tr>
+            </thead>
+            <tbody id="staffQueueBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Master Schedule -->
+      <div class="grid-2" id="staffTabSchedule" hidden>
+        <div class="card">
+          <h3>Add New Clinic Schedule Block</h3>
+          <p class="desc">Configure daily operating windows, service categories, practitioner assignments, and walk-in buffers.</p>
+          <form id="newScheduleForm">
+            <label for="scCat">Service Category</label>
+            <input id="scCat" type="text" placeholder="e.g. Dental Screening" required />
+
+            <label for="scPrac">Assigned Practitioner</label>
+            <input id="scPrac" type="text" value="dr. Hendra Pratama" required />
+
+            <label for="scRoom">Consultation Room</label>
+            <input id="scRoom" type="text" value="Room D" required />
+
+            <div class="grid-half">
+              <div>
+                <label for="scOpen">Open Time</label>
+                <input id="scOpen" type="time" value="08:00" required />
+              </div>
+              <div>
+                <label for="scClose">Close Time</label>
+                <input id="scClose" type="time" value="16:00" required />
+              </div>
+            </div>
+
+            <div class="grid-half">
+              <div>
+                <label for="scCap">Booked Capacity</label>
+                <input id="scCap" type="number" value="12" min="1" required />
+              </div>
+              <div>
+                <label for="scWalk">Walk-In Buffer</label>
+                <input id="scWalk" type="number" value="4" min="0" required />
+              </div>
+            </div>
+
+            <button type="submit" class="submit-button">Save Master Schedule →</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Active Master Schedules</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Practitioner &amp; Room</th>
+                  <th>Window</th>
+                  <th>Capacities</th>
+                </tr>
+              </thead>
+              <tbody id="staffSchedulesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Workload & Audit -->
+      <div class="grid-2" id="staffTabWorkload" hidden>
+        <div class="card">
+          <h3>Session Workload &amp; Capacity Utilization</h3>
+          <p class="desc">Real-time utilization breakdown across clinical rooms and walk-in buffers.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Service Category</th>
+                  <th>Pre-Booked Used</th>
+                  <th>Walk-In Buffer Used</th>
+                  <th>Utilization</th>
+                </tr>
+              </thead>
+              <tbody id="staffWorkloadBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Automated System Audit Trail (Lane 4 Logs)</h3>
+          <p class="desc">System-recorded procedural timestamps and rule executions.</p>
+          <div class="scroll-box" id="staffAuditLogsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         SUB-VIEW 2C: LANE 3 - PRACTITIONER VIEW (doctor.php)
+         ======================================================= -->
+    <section class="portal-container" id="practitionerPortalView" hidden>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Patients in Waiting Room</div>
+          <div class="value" id="docStatWaiting">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Currently In-Service</div>
+          <div class="value" id="docStatInService">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Consultations Completed</div>
+          <div class="value" id="docStatCompleted">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Assigned Shift Queue &amp; Consultation Room Control</h3>
+        <p class="desc">Call waiting patients into consultation rooms, record clinical procedures, and trigger completion to release room capacity.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Patient Details</th>
+                <th>Service &amp; Symptoms</th>
+                <th>Status</th>
+                <th>Clinical Notes &amp; Completion</th>
+              </tr>
+            </thead>
+            <tbody id="docQueueBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </div>
+
+  <!-- =========================================================
+       SECTION 3: PUBLIC WAITING AREA DISPLAY (display.php)
+       ========================================================= -->
+  <section class="display-screen" id="displayView" hidden>
+    <div class="display-header">
+      <div>
+        <span class="display-kicker">CAMPUS CLINIC · LIVE QUEUE DISPLAY</span>
+        <h1 class="display-title">Waiting Area Monitor</h1>
+      </div>
+      <button type="button" class="btn-outline-light" id="exitDisplayBtn">← Back</button>
+    </div>
+
+    <div class="display-grid">
+      <div class="display-panel">
+        <h2 class="display-panel-title blue">NOW SERVING IN CONSULTATION ROOMS</h2>
+        <div id="displayNowServingList"></div>
+      </div>
+
+      <div class="display-panel">
+        <h2 class="display-panel-title amber">UP NEXT IN QUEUE (<span id="displayWaitingCount">0</span>)</h2>
+        <div id="displayUpNextList"></div>
+      </div>
+    </div>
+  </section>
 
   <script type="module" src="/src/main.js"></script>
 </body>
