@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, develop, dev, 'feature/**', 'chore/**', 'docs/**']
+        branches: [main, develop, dev, 'feature/**', 'chore/**', 'docs/**']
   pull_request:
-    branches: [main, develop, dev]
+        branches: [main, develop, dev]
 
 jobs:
   build-test:
