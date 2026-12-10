@@ -1,114 +1,54 @@
-Campus Clinic Appointment and Service Queue System
+# Campus Clinic
 
-A web-based system designed to help students manage clinic appointments and help clinic staff organize appointment requests and service queues.
+University healthcare appointment portal built with Vite, HTML, CSS, JavaScript, and Supabase.
 
-Project Overview
+## Current implementation
 
-The Campus Clinic Appointment and Service Queue System aims to improve the clinic appointment process by replacing manual appointment requests with a more organized digital system.
+- Responsive login screen with Student and Clinic Staff account modes.
+- Student sign-in requires campus email, Student ID, and password.
+- Clinic Staff sign-in requires an authorized staff email and password.
+- Supabase Auth integration scaffold (`src/services/auth.js`).
+- PostgreSQL schema and Row Level Security policies (`supabase/schema.sql`).
+- Role and active-account checks against the `profiles` table.
 
-Students can submit appointment requests, while clinic staff can manage appointment information and service queues.
+The role dashboards and appointment CRUD integration are the next implementation stage. This build intentionally does not provide fake/demo authentication or store passwords in browser storage.
 
-Main Features
+## Requirements
 
-- Dashboard overview
-- Appointment management
-- Queue management
-- Student appointment requests
-- Appointment status tracking
+- Node.js 20.19+ or 22.12+
+- A Supabase project
 
-*Note: Features are planned for implementation and will be updated as development progresses.*
-
-Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| HTML | Application structure |
-| CSS | User interface styling |
-| JavaScript | Frontend functionality |
-| Vite | Development server and build tool |
-| Supabase | Backend services and database |
-| PostgreSQL | Relational database |
-| GitHub | Version control and collaboration |
-| GitHub Actions | Continuous Integration |
-| Docker | Application containerization |
-
-Project Structure
-
-```text
-campus-clinic/
-├── docs/
-│   ├── git/
-│   └── testing/
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── pages/
-│   ├── services/
-│   ├── styles/
-│   └── main.js
-├── tests/
-├── index.html
-├── package.json
-└── README.md
-```
-
-Getting Started
-
-Prerequisites
-
-- Node.js
-- npm
-- Git
-
-Installation
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/darazzhra/campus-clinic-system.git
-```
-
-2. Navigate to the project directory:
-
-```bash
-cd campus-clinic-system
-```
-
-3. Install dependencies:
+## Run locally
 
 ```bash
 npm install
-```
-
-4. Start the development server:
-
-```bash
+cp .env.example .env
 npm run dev
 ```
 
-5. Open the local URL displayed in the terminal.
+On Windows PowerShell, copy the environment template with:
 
-Git Branching Strategy
+```powershell
+Copy-Item .env.example .env
+```
 
-| Branch | Description |
-|---|---|
-| `main` | Stable application version |
-| `develop` | Integration branch |
-| `feature/*` | Individual feature development |
+Then edit `.env` and add the Project URL and publishable/anon key from **Supabase Dashboard → Project Settings → API**. Restart the Vite server after changing `.env`.
 
- Development Workflow
+## Configure the database
 
-1. Create a feature branch from `develop`.
-2. Develop and test the feature.
-3. Push the feature branch to GitHub.
-4. Create a Pull Request targeting `develop`.
-5. Merge approved features into `develop`.
+1. Open the Supabase project SQL Editor.
+2. Run the complete contents of `supabase/schema.sql`.
+3. In Authentication settings, keep public sign-up disabled for this campus-issued account workflow.
+4. Create/invite each user through a trusted administrative process. Create a matching row in `public.profiles` with the same Auth user UUID. For students, set `role = 'student'` and their unique `student_id`. For clinic staff, set `role = 'clinic_staff'` and leave `student_id` null. Add staff to `public.clinic_staff` if staff directory data is required.
+5. Ensure staff accounts are created only by authorized administrators. Never expose a Supabase service-role key in frontend code or `.env` variables prefixed with `VITE_`.
 
-Repository
+## Important security notes
 
-GitHub: https://github.com/darazzhra/campus-clinic-system
+- The browser uses only the Supabase publishable/anon key. RLS is the actual data access boundary.
+- Passwords are managed by Supabase Auth; this project does not store passwords in `localStorage`.
+- Student ID is checked against the authenticated user's profile after email/password authentication. The database must contain trusted, pre-provisioned student records.
+- Do not use real patient/medical data until the clinic has approved the privacy, access-control, backup, and operational requirements.
 
-Project Status
+## Logo
 
-Currently in the initial development stage. The dashboard prototype and Git repository have been initialized. Backend integration, automated testing, and deployment configuration are planned for subsequent development stages.
+Place the official campus logo image at `public/logo.png`. The login screen has a text fallback if the image is not present.

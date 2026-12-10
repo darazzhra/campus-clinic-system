@@ -34,3 +34,7 @@ dist/
 
 # Old test project files
 tests/package-lock.json
+# Environment secrets
+.env
+.env.*
+!.env.example
