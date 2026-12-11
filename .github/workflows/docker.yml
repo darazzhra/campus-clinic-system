@@ -1,0 +1,39 @@
+name: Docker Build and Smoke Test
+
+on:
+  push:
+    branches: [main, dev, develop, 'feature/**', 'chore/**']
+  pull_request:
+    branches: [main, dev, develop]
+
+jobs:
+  docker:
+    name: Docker image build and smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t campus-clinic:${{ github.sha }} .
+
+      - name: Run container
+        run: docker run -d --name clinic -p 8080:80 campus-clinic:${{ github.sha }}
+
+      - name: Health endpoint returns ok
+        run: |
+          sleep 3
+          curl -fsS http://localhost:8080/health | grep -x "ok"
+
+      - name: Home page is served
+        run: curl -fsS http://localhost:8080/ | grep -i "<html"
+
+      - name: JavaScript bundle is present and served
+        run: |
+          JS=$(curl -fsS http://localhost:8080/ | grep -o '/assets/[^"]*\.js' | head -n 1)
+          test -n "$JS" || (echo "No JS bundle referenced by index.html" && exit 1)
+          curl -fsS -o /dev/null -w "%{http_code}\n" "http://localhost:8080$JS" | grep -x "200"
+
+      - name: Stop container
+        if: always()
+        run: docker rm -f clinic
