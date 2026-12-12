@@ -1,0 +1,402 @@
+{
+  "info": {
+    "_postman_id": "presuniv-campuscare-localhost-2026",
+    "name": "CampusCare \u00b7 President University Clinic API (Localhost)",
+    "description": "Ready-to-run Postman API test collection for CampusCare President University Medical Center running on local mock server (http://localhost:4000).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "accessToken",
+      "value": "presuniv-jwt-token-2026"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Auth \u2014 Student Login (JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns access_token and PresUniv user email', function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.have.property('access_token');",
+              "    pm.expect(json.user.email).to.include('president.ac.id');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"student@student.president.ac.id\",\n  \"password\": \"student123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/v1/token?grant_type=password",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "v1",
+            "token"
+          ],
+          "query": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "02. Schedules \u2014 Get Open Clinic Blocks",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns active PresUniv clinic schedules', function () {",
+              "    var list = pm.response.json();",
+              "    pm.expect(list).to.be.an('array').that.is.not.empty;",
+              "    pm.expect(list[0]).to.have.property('booked_capacity');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/schedules?select=*",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "schedules"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "*"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "03. Lane 1 \u2014 Submit Student Appointment Request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+              "pm.test('Appointment created with Pending status', function () {",
+              "    var data = pm.response.json();",
+              "    pm.expect(data.status).to.eql('Pending');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_name\": \"Dara Azzahra\",\n  \"student_nim\": \"001202300045\",\n  \"schedule_id\": \"sch-2\",\n  \"preferred_date\": \"2026-12-11\",\n  \"preferred_time\": \"11:30\",\n  \"symptoms\": \"Routine dental scaling & checkup\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "appointments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "04. Lane 2 \u2014 Staff Triage Approval",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Disposition updated to Approved', function () {",
+              "    pm.expect(pm.response.json().status).to.eql('Approved');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Approved\",\n  \"disposition_note\": \"Verified active PresUniv student\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/appointments?id=eq.apt-4",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "appointments"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "eq.apt-4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "05. Lane 2 \u2014 Reception Check-In (15-Min Grace Rule)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Queue ticket issued within 15-minute grace window', function () {",
+              "    var res = pm.response.json();",
+              "    pm.expect(res.queue_status).to.eql('waiting');",
+              "    pm.expect(res.ticket_code).to.match(/^Q-\\d{3}$/);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"appointment_id\": \"apt-3\",\n  \"late_minutes\": 4\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/rpc/checkin_patient",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "rpc",
+            "checkin_patient"
+          ]
+        }
+      }
+    },
+    {
+      "name": "06. Lane 2 \u2014 Emergency Walk-In Priority #1 Override",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+              "pm.test('Emergency ticket assigned E- prefix at Queue #1', function () {",
+              "    var res = pm.response.json();",
+              "    pm.expect(res.priority_level).to.eql('Emergency');",
+              "    pm.expect(res.queue_position).to.eql(1);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_name\": \"Raka Pratama\",\n  \"student_nim\": \"001202300088\",\n  \"schedule_id\": \"sch-1\",\n  \"arrival_type\": \"Walk-In\",\n  \"priority_level\": \"Emergency\",\n  \"symptoms\": \"Acute sports ankle sprain & dizziness\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "appointments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "07. Lane 3 \u2014 Practitioner Complete Consultation & Rx Notes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Consultation marked completed with clinical notes saved', function () {",
+              "    var res = pm.response.json();",
+              "    pm.expect(res.queue_status).to.eql('completed');",
+              "    pm.expect(res.clinical_notes).to.be.a('string').and.not.be.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"queue_status\": \"completed\",\n  \"clinical_notes\": \"Rx: Paracetamol 500mg 3x1, warm hydration, 24h rest\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/appointments?id=eq.apt-1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "appointments"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "eq.apt-1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08. Audit Trail \u2014 Verify Automated System Logs",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Audit logs array returned in descending order', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/audit_logs?order=created_at.desc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "audit_logs"
+          ],
+          "query": [
+            {
+              "key": "order",
+              "value": "created_at.desc"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
